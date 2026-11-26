@@ -1,0 +1,56 @@
+# Changelog
+
+## 0.4.0 (2026-11-26)
+
+### Features
+
+* Take the licensee list starting_after as a string
+* Send credentials as Authorization: Bearer
+
+### Bug Fixes
+
+* Accept dependency ranges for httpx and pydantic
+* Publish from release tags, ranged deps, lenient responses, Bearer credentials
+* Warn instead of raising when a result breaks the spec
+
+## 0.3.0 (2026-11-23)
+
+### Features
+
+* Add remove_organisation to postcode, address, resolve and cleanse calls
+* Add the Python version to the User-Agent
+
+## 0.2.2 (2026-11-20)
+
+### Documentation
+
+* Describe the Management Key config round trip in the SDK live suites
+
+## 0.2.1 (2026-11-13)
+
+### Bug Fixes
+
+* Update dependencies
+
+## 0.2.0 (2026-10-22)
+
+### Bug Fixes
+
+* Type licensee fields and `daily.limit` as always present, matching what the API returns
+
+## 0.1.1 (2026-10-14)
+
+### Bug Fixes
+
+* Update dependencies
+
+## 0.1.0 (2026-10-12)
+
+### Features
+
+* Typed Python client for every Ideal Postcodes API operation, with pydantic response models
+* Address lookup and key management clients
+* Validate every input before sending a request
+* Accept new enum values and datasets without an upgrade
+* Include API error messages in exceptions and expose `ProtocolError.result`
+* Identify the SDK in the `User-Agent` header
