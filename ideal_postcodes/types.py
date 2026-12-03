@@ -5497,20 +5497,6 @@ class GbrCleanseNoMatch(BaseModel):
     post_town_match: Annotated[str, Field(description="")]
 
 
-class AddressSuggestion(BaseModel):
-    model_config = ConfigDict(
-        extra="allow",
-    )
-    id: ID
-    suggestion: Annotated[str, Field(description="Address Suggestion to be displayed to the user")]
-    urls: Annotated[
-        dict[str, Any],
-        Field(
-            description="Always an empty object (`{}`). Retrieve the full address with `id`", max_length=0, title="URLs"
-        ),
-    ]
-
-
 class Urls(BaseModel):
     model_config = ConfigDict(
         extra="allow",
@@ -5544,6 +5530,20 @@ class UkAddressSuggestion(BaseModel):
         Field(description="Optionally returned field, representing the UMPRN of a Multiple Residence household"),
     ] = None
     urls: Annotated[Urls, Field(title="URLs")]
+
+
+class AddressSuggestion(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: ID
+    suggestion: Annotated[str, Field(description="Address Suggestion to be displayed to the user")]
+    urls: Annotated[
+        dict[str, Any],
+        Field(
+            description="Always an empty object (`{}`). Retrieve the full address with `id`", max_length=0, title="URLs"
+        ),
+    ]
 
 
 type PlaceId = Annotated[
@@ -5921,7 +5921,12 @@ class FindAddressResult(BaseModel):
     model_config = ConfigDict(
         extra="allow",
     )
-    hits: list[AddressSuggestion | UkAddressSuggestion]
+    hits: Annotated[
+        list[UkAddressSuggestion | AddressSuggestion],
+        Field(
+            description="UK hits (the default `GBR` context) take the UK Address Suggestion shape, with `udprn`, optional `umprn` and populated `urls`. Hits in other contexts take the Address Suggestion shape, whose `urls` is empty."
+        ),
+    ]
 
 
 class ListLicenseesResult(BaseModel):
@@ -6027,7 +6032,7 @@ class AddressListItem(BaseModel):
     uprn: Annotated[
         str,
         Field(
-            description='UPRN stands for Unique Property Reference Number and is maintained by the Ordnance Survey (OS). Local governments in the UK have allocated a unique number for each land or property.\n\nUp to 12 digits in length.\n\nMultiple Residence premises currently share the same UPRN as the parent premise.\n\nMay not be available for a small number of Great Britain addresses due to longer update cycles for Ordnance Survey\'s AddressBase datasets. Returns empty string "" in these instances, as it does for addresses outside the UK.\n\nAlthough UPRN takes an integer format, we encode and transmit this data as strings. As a 12 digit number, the UPRN can exceed the maximum safe integer `Number.MAX_SAFE_INTEGER` in most browsers causing this datapoint to be corrupted.\n\nTake special care when storing UPRN. As a 12 digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.',
+            description='UPRN stands for Unique Property Reference Number and is maintained by the Ordnance Survey (OS). Local governments in the UK have allocated a unique number for each land or property.\n\nUp to 12 digits in length.\n\nMultiple Residence premises currently share the same UPRN as the parent premise.\n\nMay not be available for a small number of Great Britain addresses due to longer update cycles for Ordnance Survey\'s AddressBase datasets. Returns empty string "" in these instances, as it does for addresses outside the UK.\n\nAlthough UPRN takes an integer format, we encode and transmit this data as strings. As a 12-digit number, the UPRN can exceed the maximum safe integer `Number.MAX_SAFE_INTEGER` in most browsers causing this datapoint to be corrupted.\n\nTake special care when storing UPRN. As a 12-digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.',
             title="Unique Property Reference Number",
         ),
     ]
@@ -6472,7 +6477,7 @@ class Match(BaseModel):
     uprn: Annotated[
         str,
         Field(
-            description='UPRN stands for Unique Property Reference Number and is maintained by the Ordnance Survey (OS). Local governments in the UK have allocated a unique number for each land or property.\n\nUp to 12 digits in length.\n\nMultiple Residence premises currently share the same UPRN as the parent premise.\n\nMay not be available for a small number of Great Britain addresses due to longer update cycles for Ordnance Survey\'s AddressBase datasets. Returns empty string "" in these instances, as it does for addresses outside the UK.\n\nAlthough UPRN takes an integer format, we encode and transmit this data as strings. As a 12 digit number, the UPRN can exceed the maximum safe integer `Number.MAX_SAFE_INTEGER` in most browsers causing this datapoint to be corrupted.\n\nTake special care when storing UPRN. As a 12 digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.',
+            description='UPRN stands for Unique Property Reference Number and is maintained by the Ordnance Survey (OS). Local governments in the UK have allocated a unique number for each land or property.\n\nUp to 12 digits in length.\n\nMultiple Residence premises currently share the same UPRN as the parent premise.\n\nMay not be available for a small number of Great Britain addresses due to longer update cycles for Ordnance Survey\'s AddressBase datasets. Returns empty string "" in these instances, as it does for addresses outside the UK.\n\nAlthough UPRN takes an integer format, we encode and transmit this data as strings. As a 12-digit number, the UPRN can exceed the maximum safe integer `Number.MAX_SAFE_INTEGER` in most browsers causing this datapoint to be corrupted.\n\nTake special care when storing UPRN. As a 12-digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.',
             title="Unique Property Reference Number",
         ),
     ]
@@ -6656,7 +6661,7 @@ class GbrCleanseMatch(BaseModel):
     fit: Annotated[
         float,
         Field(
-            description="A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 12 Pye Green Road) will have a fit of 1 even though it is missing post town and postcode. Its confidence score will be less than 1 however because it is missing some crucial elements.\n",
+            description="A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 12 Pye Green Road) will have a fit of 1 even though it is missing post town and postcode. Its confidence score will be less than 1, however, because it is missing some crucial elements.\n",
             ge=0.0,
             le=1.0,
         ),
@@ -6736,7 +6741,7 @@ class Address(BaseModel):
     uprn: Annotated[
         str,
         Field(
-            description='UPRN stands for Unique Property Reference Number and is maintained by the Ordnance Survey (OS). Local governments in the UK have allocated a unique number for each land or property.\n\nUp to 12 digits in length.\n\nMultiple Residence premises currently share the same UPRN as the parent premise.\n\nMay not be available for a small number of Great Britain addresses due to longer update cycles for Ordnance Survey\'s AddressBase datasets. Returns empty string "" in these instances, as it does for addresses outside the UK.\n\nAlthough UPRN takes an integer format, we encode and transmit this data as strings. As a 12 digit number, the UPRN can exceed the maximum safe integer `Number.MAX_SAFE_INTEGER` in most browsers causing this datapoint to be corrupted.\n\nTake special care when storing UPRN. As a 12 digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.',
+            description='UPRN stands for Unique Property Reference Number and is maintained by the Ordnance Survey (OS). Local governments in the UK have allocated a unique number for each land or property.\n\nUp to 12 digits in length.\n\nMultiple Residence premises currently share the same UPRN as the parent premise.\n\nMay not be available for a small number of Great Britain addresses due to longer update cycles for Ordnance Survey\'s AddressBase datasets. Returns empty string "" in these instances, as it does for addresses outside the UK.\n\nAlthough UPRN takes an integer format, we encode and transmit this data as strings. As a 12-digit number, the UPRN can exceed the maximum safe integer `Number.MAX_SAFE_INTEGER` in most browsers causing this datapoint to be corrupted.\n\nTake special care when storing UPRN. As a 12-digit identifier, you will need 64 bits to encode every possible UPRN value. This means applications like Excel will corrupt cells containing UPRN values.',
             title="Unique Property Reference Number",
         ),
     ]

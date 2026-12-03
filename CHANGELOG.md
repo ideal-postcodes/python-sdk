@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 (2026-12-03)
+
+### Features
+
+* Accept True and False for on/off flags such as remove_organisation
+
+### Bug Fixes
+
+* Python SDK findings from the 2026-12-02 SDK audit
+* Regenerate from the spec, UK suggestion first in hits
+
 ## 0.4.0 (2026-11-26)
 
 ### Features

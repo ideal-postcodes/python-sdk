@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Literal, cast, overload
 
 from . import requests, types
-from ._transport import Transport, check_inputs, fields, segment, validate
+from ._transport import Transport, check_inputs, fields, flag, segment, validate
 
 # Spec constraints per method, checked before any request.
 INPUTS: dict[str, dict[str, Any]] = {
@@ -258,7 +258,7 @@ class IdealPostcodes(Transport):
         filter: None = None,
         page: int | None = None,
         tags: str | None = None,
-        remove_organisation: Literal["true"] | str | None = None,
+        remove_organisation: bool | Literal["true"] | str | None = None,
         dataset: list[types.Dataset] | None = None,
         context: str | None = None,
     ) -> types.PostcodesResult: ...
@@ -271,7 +271,7 @@ class IdealPostcodes(Transport):
         filter: str,
         page: int | None = None,
         tags: str | None = None,
-        remove_organisation: Literal["true"] | str | None = None,
+        remove_organisation: bool | Literal["true"] | str | None = None,
         dataset: list[types.Dataset] | None = None,
         context: str | None = None,
     ) -> list[dict[str, Any]]: ...
@@ -283,7 +283,7 @@ class IdealPostcodes(Transport):
         filter: str | None = None,
         page: int | None = None,
         tags: str | None = None,
-        remove_organisation: Literal["true"] | str | None = None,
+        remove_organisation: bool | Literal["true"] | str | None = None,
         dataset: list[types.Dataset] | None = None,
         context: str | None = None,
     ) -> types.PostcodesResult | list[dict[str, Any]]:
@@ -292,7 +292,7 @@ class IdealPostcodes(Transport):
         GET /postcodes/{postcode}. Returns the result payload.
         postcode: Required. Postcode to retrieve
         filter: Optional. Comma separated whitelist of address elements to return.
-        page: Optional. 0 indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0. default=0; minimum=0; maximum=100
+        page: Optional. 0-indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0. default=0; minimum=0; maximum=100
         tags: Optional. A comma separated list of tags to query over.
         remove_organisation: Optional. Removes organisation and department names from the address lines (`line_1`, `line_2`, ...). Remaining lines move up. Useful when delivering to people rather than businesses. enum=['true']
         dataset: Optional. Comma-separated list of datasets to search within.
@@ -300,6 +300,7 @@ class IdealPostcodes(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        remove_organisation = flag(remove_organisation, sends_false=False)
         check_inputs(
             INPUTS["postcodes"],
             postcode=postcode,
@@ -513,7 +514,7 @@ class IdealPostcodes(Transport):
         *,
         query: str,
         tags: str | None = None,
-        remove_organisation: Literal["true"] | str | None = None,
+        remove_organisation: bool | Literal["true"] | str | None = None,
         context: str | None = None,
         postcode: str | None = None,
         post_town: str | None = None,
@@ -532,6 +533,7 @@ class IdealPostcodes(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        remove_organisation = flag(remove_organisation, sends_false=False)
         check_inputs(
             INPUTS["address_cleanse"],
             query=query,
@@ -565,7 +567,7 @@ class IdealPostcodes(Transport):
         context: str | None = None,
         limit: int | None = None,
         bias_lonlat: str | None = None,
-        bias_ip: Literal["true"] | str | None = None,
+        bias_ip: bool | Literal["true"] | str | None = None,
         box: str | None = None,
         postcode_outward: str | None = None,
         postcode: str | None = None,
@@ -595,8 +597,8 @@ class IdealPostcodes(Transport):
         bias_city: str | None = None,
         bias_state: str | None = None,
         bias_state_code: str | None = None,
-        is_pobox: Literal["true", "false"] | str | None = None,
-        is_business: Literal["true", "false"] | str | None = None,
+        is_pobox: bool | Literal["true", "false"] | str | None = None,
+        is_business: bool | Literal["true", "false"] | str | None = None,
     ) -> types.FindAddressResult:
         """Find Address.
 
@@ -633,7 +635,7 @@ class IdealPostcodes(Transport):
         bias_postal_code: Optional. Boost addresses with a matching full postal code (nine digit ZIP+4 for US addresses). Unmatched addresses still appear, ranked lower.
         bias_postal_code_2: Optional. Boost addresses whose postal code starts with the given segment (three digit ZIP prefix for US addresses).
         bias_postal_code_3: Optional. Boost addresses with a matching short postal code (five digit ZIP for US addresses).
-        bias_city: Optional. Boost addresses in the named city, town or locality. Case, spaces and accents are ignored. For UK addresses use `bias_posttown`.
+        bias_city: Optional. Boost addresses in the named city, town or locality. Case, spaces and accents are ignored.
         bias_state: Optional. Boost addresses in the named state, province or region.
         bias_state_code: Optional. Boost addresses with a matching state or region code, e.g. `CA`.
         is_pobox: Optional. `true` restricts results to PO Box addresses; `false` excludes them. For US addresses this is derived from the USPS record type (`P`). enum=['true', 'false']
@@ -641,6 +643,9 @@ class IdealPostcodes(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        bias_ip = flag(bias_ip, sends_false=False)
+        is_pobox = flag(is_pobox, sends_false=True)
+        is_business = flag(is_business, sends_false=True)
         check_inputs(
             INPUTS["find_address"],
             query=query,
@@ -734,7 +739,7 @@ class IdealPostcodes(Transport):
         )
 
     def resolve_address(
-        self, address: str, *, tags: str | None = None, remove_organisation: Literal["true"] | str | None = None
+        self, address: str, *, tags: str | None = None, remove_organisation: bool | Literal["true"] | str | None = None
     ) -> types.ResolveAddressResult:
         """Resolve Address.
 
@@ -745,6 +750,7 @@ class IdealPostcodes(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        remove_organisation = flag(remove_organisation, sends_false=False)
         check_inputs(INPUTS["resolve_address"], address=address, tags=tags, remove_organisation=remove_organisation)
         return cast(
             types.ResolveAddressResult,
@@ -789,7 +795,7 @@ class IdealPostcodes(Transport):
         bias_country: str | None = None,
         bias_lonlat: str | None = None,
         tags: str | None = None,
-        remove_organisation: Literal["true"] | str | None = None,
+        remove_organisation: bool | Literal["true"] | str | None = None,
         dataset: list[types.Dataset] | None = None,
     ) -> types.AddressesResult: ...
 
@@ -822,7 +828,7 @@ class IdealPostcodes(Transport):
         bias_country: str | None = None,
         bias_lonlat: str | None = None,
         tags: str | None = None,
-        remove_organisation: Literal["true"] | str | None = None,
+        remove_organisation: bool | Literal["true"] | str | None = None,
         dataset: list[types.Dataset] | None = None,
     ) -> types.ProjectedAddressesResult: ...
 
@@ -854,7 +860,7 @@ class IdealPostcodes(Transport):
         bias_country: str | None = None,
         bias_lonlat: str | None = None,
         tags: str | None = None,
-        remove_organisation: Literal["true"] | str | None = None,
+        remove_organisation: bool | Literal["true"] | str | None = None,
         dataset: list[types.Dataset] | None = None,
     ) -> types.AddressesResult | types.ProjectedAddressesResult:
         """Extract Addresses.
@@ -862,7 +868,7 @@ class IdealPostcodes(Transport):
         GET /addresses. Returns the result payload.
         query: Optional. Specifies the address to query.
         limit: Optional. Specifies the maximum number of records to retrieve. default=10; minimum=1; maximum=100
-        page: Optional. 0 indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0. default=0; minimum=0; maximum=100
+        page: Optional. 0-indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0. default=0; minimum=0; maximum=100
         filter: Optional. Comma separated whitelist of address elements to return.
         lon: Optional. Longitude query for reverse geocoding. minimum=-180; maximum=180
         lat: Optional. Latitude query for reverse geocoding. minimum=-90; maximum=90
@@ -890,6 +896,7 @@ class IdealPostcodes(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        remove_organisation = flag(remove_organisation, sends_false=False)
         check_inputs(
             INPUTS["addresses"],
             query=query,
@@ -969,7 +976,7 @@ class IdealPostcodes(Transport):
         country_iso: str | None = None,
         bias_country_iso: str | None = None,
         bias_lonlat: str | None = None,
-        bias_ip: Literal["true"] | str | None = None,
+        bias_ip: bool | Literal["true"] | str | None = None,
     ) -> types.FindPlaceResult:
         """Find Place.
 
@@ -982,6 +989,7 @@ class IdealPostcodes(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        bias_ip = flag(bias_ip, sends_false=False)
         check_inputs(
             INPUTS["find_place"],
             query=query,
@@ -1368,7 +1376,7 @@ class IdealPostcodes(Transport):
         )
 
     def phone_number_validation(
-        self, *, query: str, current_carrier: Literal["true"] | str | None = None, tags: str | None = None
+        self, *, query: str, current_carrier: bool | Literal["true"] | str | None = None, tags: str | None = None
     ) -> types.PhoneNumberValidationResult:
         """Phone Number Validation.
 
@@ -1379,6 +1387,7 @@ class IdealPostcodes(Transport):
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
+        current_carrier = flag(current_carrier, sends_false=False)
         check_inputs(INPUTS["phone_number_validation"], query=query, current_carrier=current_carrier, tags=tags)
         return cast(
             types.PhoneNumberValidationResult,
