@@ -626,10 +626,10 @@ class IdealPostcodes(Transport):
         bias_post_town: Optional. Biases results to matching town, city or other locality name.
         bias_thoroughfare: Optional. Bias by street or thoroughfare name.
         bias_country: Optional. Possible values are England, Scotland, Wales, Northern Ireland, Jersey, Guernsey and Isle of Man.
-        postal_code: Optional. Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP. For UK addresses use `postcode`.
+        postal_code: Optional. Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP.
         postal_code_2: Optional. Restrict results to addresses whose postal code starts with the given segment. For US addresses this is the three digit ZIP prefix (sectional center), e.g. `941` for San Francisco.
         postal_code_3: Optional. Restrict results to addresses with a matching short postal code. For US addresses this is the five digit ZIP code.
-        city: Optional. Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses. For UK addresses use `post_town`.
+        city: Optional. Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses.
         state: Optional. Restrict results to addresses in the named state, province or region, e.g. `California`. Case and spaces are ignored.
         state_code: Optional. Restrict results to addresses with a matching state or region code, e.g. the two letter USPS state abbreviation `CA`. Case is ignored.
         bias_postal_code: Optional. Boost addresses with a matching full postal code (nine digit ZIP+4 for US addresses). Unmatched addresses still appear, ranked lower.
@@ -981,9 +981,9 @@ class IdealPostcodes(Transport):
         """Find Place.
 
         GET /places. Returns the result payload.
-        query: Required. Specifies the place to query. Can be shortened to `q=`
+        query: Required. Specifies the place to query. `q` is accepted as an alias.
         country_iso: Optional. Filter by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
-        bias_country_iso: Optional. **Bias by Country** Bias by country ISO code. Uses 3 letter country code (ISO 3166-1) standard. Bias by multiple countries with a comma separated list. E.g. `GBR,IRL`
+        bias_country_iso: Optional. **Bias by country ISO code** Boost addresses in the given country, as a 3 letter ISO 3166-1 code. Bias by multiple countries with a comma-separated list, e.g. `GBR,IRL`.
         bias_lonlat: Optional. Bias search to a geospatial circle determined by an origin and radius in metres. Max radius is `50000`. Uses the format bias_lonlat=[longitude],[latitude],[radius in metres]. Only one geospatial bias may be provided.
         bias_ip: Optional. Biases search based on approximate geolocation of IP address. enum=['true']
 
@@ -1053,7 +1053,7 @@ class IdealPostcodes(Transport):
         user_token: Required. A secret key used to manage your account and API Keys. It was previously called the user token.
         starting_after: Optional. ID of the licensee after which to list results. Pass the `id` of the last licensee on the previous page.
         limit: Optional. Specifies the maximum number of records to retrieve. default=10; minimum=1; maximum=100
-        query: Optional. Filter results by licensee name. Can be shortened to `q=`
+        query: Optional. Filter results by licensee name. `q` is accepted as an alias.
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
