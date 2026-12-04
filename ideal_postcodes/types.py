@@ -5810,7 +5810,21 @@ class Carrier(BaseModel):
         ),
     ]
     network_type: Annotated[
-        str | None, Field(description="Type of network that number is associated with.", title="Network Type")
+        Literal[
+            "mobile",
+            "landline",
+            "landline_premium",
+            "landline_tollfree",
+            "virtual",
+            "unknown",
+            "pager",
+            "mobile_or_landline",
+            "shared_cost",
+            "uan",
+            "voicemail",
+        ]
+        | None,
+        Field(description="Type of network that number is associated with.", title="Network Type"),
     ]
 
 
@@ -6356,10 +6370,10 @@ class PhoneNumber(BaseModel):
     )
     valid: Literal[True]
     national_format: Annotated[
-        str, Field(description="Phone number formatted to local standard", examples=["020 7112 8019"])
+        str, Field(description="Phone number formatted to local standard", examples=["07700 900000"])
     ]
     international_format: Annotated[
-        str, Field(description="Phone number formatted to international standard", examples=["442071128019"])
+        str, Field(description="Phone number formatted to international standard", examples=["+44 7700 900000"])
     ]
     iso_country: Annotated[str, Field(description="Country code in 3 letter ISO format", examples=["GBR"])]
     iso_country_2: Annotated[str, Field(description="Country code in 2 letter ISO format", examples=["GB"])]
