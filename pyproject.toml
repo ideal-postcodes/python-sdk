@@ -1,6 +1,6 @@
 [project]
 name = "ideal-postcodes"
-version = "0.6.1"
+version = "0.6.2"
 description = "Explicit Python client for Ideal Postcodes"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -15,6 +15,7 @@ classifiers = [
   "Programming Language :: Python :: 3.14",
   "Typing :: Typed",
 ]
+# httpx 1.0 is a rewrite (1.0.dev6 drops RequestError, BaseTransport and MockTransport): port the transport before widening <1
 dependencies = ["httpx>=0.27,<1", "pydantic>=2.10,<3"]
 
 [project.urls]
