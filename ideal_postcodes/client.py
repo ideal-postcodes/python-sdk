@@ -82,6 +82,7 @@ INPUTS: dict[str, dict[str, Any]] = {
                 "nip": {"type": "boolean"},
                 "gbrcleanse": {"type": "boolean"},
                 "uspscleanse": {"type": "boolean"},
+                "serp": {"type": "boolean"},
             },
         },
     },
@@ -212,7 +213,6 @@ INPUTS: dict[str, dict[str, Any]] = {
         "key": {"type": "string"},
         "licensee": {"type": "string"},
         "user_token": {"type": "string"},
-        "name": {"type": "string"},
         "address": {"type": "string"},
         "postcode": {"type": "string"},
         "whitelist": {"type": "array", "items": {"type": "string"}},
@@ -291,9 +291,9 @@ class IdealPostcodes(Transport):
 
         GET /postcodes/{postcode}. Returns the result payload.
         postcode: Required. Postcode to retrieve
-        filter: Optional. Comma separated whitelist of address elements to return.
+        filter: Optional. Comma-separated list of the address elements to return.
         page: Optional. 0-indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0. default=0; minimum=0; maximum=100
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
         remove_organisation: Optional. Removes organisation and department names from the address lines (`line_1`, `line_2`, ...). Remaining lines move up. Useful when delivering to people rather than businesses. enum=['true']
         dataset: Optional. Comma-separated list of datasets to search within.
         context: Optional. Limits search results, typically within a country.
@@ -455,7 +455,7 @@ class IdealPostcodes(Transport):
         user_token: Required. A secret key used to manage your account and API Keys. It was previously called the user token.
         start: Optional. A start date/time in the form of a UNIX Timestamp in milliseconds. E.g. `1418556452651` minimum=0
         end: Optional. An end date/time in the form of a UNIX Timestamp in milliseconds. E.g. `1418556477882` minimum=0
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags. Counts only lookups that were recorded with every tag listed, so `checkout,mobile` counts lookups tagged both `checkout` and `mobile`.
         licensee: Optional. Uniquely identifies a licensee.
 
         Raises APIError, TransportError or ProtocolError on failure.
@@ -523,7 +523,7 @@ class IdealPostcodes(Transport):
         """Cleanse Address.
 
         POST /cleanse/addresses. Returns the result payload.
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
         remove_organisation: Optional. Removes organisation and department names from the address lines (`line_1`, `line_2`, ...). Remaining lines move up. Useful when delivering to people rather than businesses. enum=['true']
         context: Optional. Identify the country of the address to cleanse. Defaults to UK (GBR)
         query: Required. Freeform address input to cleanse
@@ -615,7 +615,7 @@ class IdealPostcodes(Transport):
         postcode_area: Optional. Postcode area represents the first one or two non-numeric characters of a postcode. E.g. the postcode area of `SW1A 2AA` is `SW`.
         postcode_sector: Optional. Postcode sector is the outward code plus first numeric of the inward code. E.g. postcode sector of `SW1A 2AA` is `SW1A 2`
         post_town: Optional. Restrict addresses to matching town, city or other locality identifier.
-        uprn: Optional. Does not accept comma separated terms. Only a single term is permitted.
+        uprn: Optional. Does not accept comma-separated terms. Only a single term is permitted.
         country: Optional. Filters by country name.
         postcode_type: Optional. Useful for separating organisational and residential addresses.
         su_organisation_indicator: Optional. Useful for separating organisational and residential addresses.
@@ -626,15 +626,15 @@ class IdealPostcodes(Transport):
         bias_post_town: Optional. Biases results to matching town, city or other locality name.
         bias_thoroughfare: Optional. Bias by street or thoroughfare name.
         bias_country: Optional. Possible values are England, Scotland, Wales, Northern Ireland, Jersey, Guernsey and Isle of Man.
-        postal_code: Optional. Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five digit ZIP.
-        postal_code_2: Optional. Restrict results to addresses whose postal code starts with the given segment. For US addresses this is the three digit ZIP prefix (sectional center), e.g. `941` for San Francisco.
-        postal_code_3: Optional. Restrict results to addresses with a matching short postal code. For US addresses this is the five digit ZIP code.
+        postal_code: Optional. Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine-digit ZIP+4 (`941021234`); filter on `postal_code_3` for a five-digit ZIP.
+        postal_code_2: Optional. Restrict results to addresses whose postal code starts with the given segment. For US addresses this is the three-digit ZIP prefix (sectional center), e.g. `941` for San Francisco.
+        postal_code_3: Optional. Restrict results to addresses with a matching short postal code. For US addresses this is the five-digit ZIP code.
         city: Optional. Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so `San Francisco` and `sanfrancisco` match the same addresses.
         state: Optional. Restrict results to addresses in the named state, province or region, e.g. `California`. Case and spaces are ignored.
-        state_code: Optional. Restrict results to addresses with a matching state or region code, e.g. the two letter USPS state abbreviation `CA`. Case is ignored.
-        bias_postal_code: Optional. Boost addresses with a matching full postal code (nine digit ZIP+4 for US addresses). Unmatched addresses still appear, ranked lower.
-        bias_postal_code_2: Optional. Boost addresses whose postal code starts with the given segment (three digit ZIP prefix for US addresses).
-        bias_postal_code_3: Optional. Boost addresses with a matching short postal code (five digit ZIP for US addresses).
+        state_code: Optional. Restrict results to addresses with a matching state or region code, e.g. the two-letter USPS state abbreviation `CA`. Case is ignored.
+        bias_postal_code: Optional. Boost addresses with a matching full postal code (nine-digit ZIP+4 for US addresses). Unmatched addresses still appear, ranked lower.
+        bias_postal_code_2: Optional. Boost addresses whose postal code starts with the given segment (three-digit ZIP prefix for US addresses).
+        bias_postal_code_3: Optional. Boost addresses with a matching short postal code (five-digit ZIP for US addresses).
         bias_city: Optional. Boost addresses in the named city, town or locality. Case, spaces and accents are ignored.
         bias_state: Optional. Boost addresses in the named state, province or region.
         bias_state_code: Optional. Boost addresses with a matching state or region code, e.g. `CA`.
@@ -745,7 +745,7 @@ class IdealPostcodes(Transport):
 
         GET /autocomplete/addresses/{address}/gbr. Returns the result payload.
         address: Required. ID of address suggestion provided by the API to fully resolve.
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
         remove_organisation: Optional. Removes organisation and department names from the address lines (`line_1`, `line_2`, ...). Remaining lines move up. Useful when delivering to people rather than businesses. enum=['true']
 
         Raises APIError, TransportError or ProtocolError on failure.
@@ -869,7 +869,7 @@ class IdealPostcodes(Transport):
         query: Optional. Specifies the address to query.
         limit: Optional. Specifies the maximum number of records to retrieve. default=10; minimum=1; maximum=100
         page: Optional. 0-indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0. default=0; minimum=0; maximum=100
-        filter: Optional. Comma separated whitelist of address elements to return.
+        filter: Optional. Comma-separated list of the address elements to return.
         lon: Optional. Longitude query for reverse geocoding. minimum=-180; maximum=180
         lat: Optional. Latitude query for reverse geocoding. minimum=-90; maximum=90
         postcode_outward: Optional. Restrict result set to addresses with a matching outward code.
@@ -877,7 +877,7 @@ class IdealPostcodes(Transport):
         postcode_area: Optional. Postcode area represents the first one or two non-numeric characters of a postcode. E.g. the postcode area of `SW1A 2AA` is `SW`.
         postcode_sector: Optional. Postcode sector is the outward code plus first numeric of the inward code. E.g. postcode sector of `SW1A 2AA` is `SW1A 2`
         post_town: Optional. Restrict addresses to matching town, city or other locality identifier.
-        uprn: Optional. Does not accept comma separated terms. Only a single term is permitted.
+        uprn: Optional. Does not accept comma-separated terms. Only a single term is permitted.
         country: Optional. Filters by country name.
         postcode_type: Optional. Useful for separating organisational and residential addresses.
         su_organisation_indicator: Optional. Useful for separating organisational and residential addresses.
@@ -890,7 +890,7 @@ class IdealPostcodes(Transport):
         bias_thoroughfare: Optional. Bias by street or thoroughfare name.
         bias_country: Optional. Possible values are England, Scotland, Wales, Northern Ireland, Jersey, Guernsey and Isle of Man.
         bias_lonlat: Optional. Bias search to a geospatial circle determined by an origin and radius in metres. Max radius is `50000`. Uses the format bias_lonlat=[longitude],[latitude],[radius in metres]. Only one geospatial bias may be provided.
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
         remove_organisation: Optional. Removes organisation and department names from the address lines (`line_1`, `line_2`, ...). Remaining lines move up. Useful when delivering to people rather than businesses. enum=['true']
         dataset: Optional. Comma-separated list of datasets to search within.
 
@@ -982,8 +982,8 @@ class IdealPostcodes(Transport):
 
         GET /places. Returns the result payload.
         query: Required. Specifies the place to query. `q` is accepted as an alias.
-        country_iso: Optional. Filter by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
-        bias_country_iso: Optional. **Bias by country ISO code** Boost addresses in the given country, as a 3 letter ISO 3166-1 code. Bias by multiple countries with a comma-separated list, e.g. `GBR,IRL`.
+        country_iso: Optional. Filter by country ISO code. Uses 3-letter country code (ISO 3166-1) standard.
+        bias_country_iso: Optional. **Bias by country ISO code** Boost addresses in the given country, as a 3-letter ISO 3166-1 code. Bias by multiple countries with a comma-separated list, e.g. `GBR,IRL`.
         bias_lonlat: Optional. Bias search to a geospatial circle determined by an origin and radius in metres. Max radius is `50000`. Uses the format bias_lonlat=[longitude],[latitude],[radius in metres]. Only one geospatial bias may be provided.
         bias_ip: Optional. Biases search based on approximate geolocation of IP address. enum=['true']
 
@@ -1023,7 +1023,7 @@ class IdealPostcodes(Transport):
 
         GET /places/{place}. Returns the result payload.
         place: Required. ID of place suggestion
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
@@ -1095,7 +1095,7 @@ class IdealPostcodes(Transport):
         POST /keys/{key}/licensees. Returns the result payload.
         key: Required. The API Key. Begins `ak_`.
         user_token: Required. A secret key used to manage your account and API Keys. It was previously called the user token.
-        name: Optional. Licensee individual or organisation name
+        name: Optional. Licensee individual or company name
         address: Optional. Licensee's first, second and third line address as well as post town concatenated by commas
         postcode: Optional. Licensee's postcode
         whitelist: Optional. A list of allowed URLs. An empty list disables the check.
@@ -1175,7 +1175,6 @@ class IdealPostcodes(Transport):
         licensee: str,
         *,
         user_token: str,
-        name: str | None = None,
         address: str | None = None,
         postcode: str | None = None,
         whitelist: list[str] | None = None,
@@ -1187,7 +1186,6 @@ class IdealPostcodes(Transport):
         key: Required. The API Key. Begins `ak_`.
         licensee: Required. Uniquely identifies a licensee.
         user_token: Required. A secret key used to manage your account and API Keys. It was previously called the user token.
-        name: Optional. Licensee individual or organisation name
         address: Optional. Licensee's first, second and third line address as well as post town concatenated by commas
         postcode: Optional. Licensee's postcode
         whitelist: Optional. A list of allowed URLs. An empty list disables the check.
@@ -1200,7 +1198,6 @@ class IdealPostcodes(Transport):
             key=key,
             licensee=licensee,
             user_token=user_token,
-            name=name,
             address=address,
             postcode=postcode,
             whitelist=whitelist,
@@ -1214,9 +1211,7 @@ class IdealPostcodes(Transport):
                     "POST",
                     f"/keys/{segment(key)}/licensees/{segment(licensee)}",
                     token=user_token,
-                    body=fields(
-                        {"name": name, "address": address, "postcode": postcode, "whitelist": whitelist, "daily": daily}
-                    ),
+                    body=fields({"address": address, "postcode": postcode, "whitelist": whitelist, "daily": daily}),
                 ),
                 "update_licensee",
             ),
@@ -1361,7 +1356,7 @@ class IdealPostcodes(Transport):
 
         GET /emails. Returns the result payload.
         query: Required. Specifies the email address to validate
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
@@ -1383,7 +1378,7 @@ class IdealPostcodes(Transport):
         GET /phone_numbers. Returns the result payload.
         query: Required. Specifies the phone number to validate. Phone number must include a country code in an acceptable format. For instance, UK phone numbers should be prefixed with `+44`, `44` or `0044`.
         current_carrier: Optional. When set to `true`, the API retrieves and populates the current network of the phone number. enum=['true']
-        tags: Optional. A comma separated list of tags to query over.
+        tags: Optional. A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
 
         Raises APIError, TransportError or ProtocolError on failure.
         """
