@@ -13,6 +13,7 @@ from .errors import (
     ServerError,
     TransportError,
 )
+from .page import Page
 
 __all__ = [
     "IdealPostcodes",
@@ -26,4 +27,5 @@ __all__ = [
     "ResponseValidationWarning",
     "ServerError",
     "TransportError",
+    "Page",
 ]

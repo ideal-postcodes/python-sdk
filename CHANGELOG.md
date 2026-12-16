@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0 (2026-12-15)
+
+### Features
+
+* Return total, page and limit from postcodes
+
+### Bug Fixes
+
+* Keep the HTTPX exception as the cause of TransportError
+* Raise RateLimitError for a 503 with no API code
+
 ## 0.7.0 (2026-12-14)
 
 ### Features

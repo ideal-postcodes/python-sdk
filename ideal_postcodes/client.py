@@ -6,6 +6,7 @@ from typing import Any, Literal, cast, overload
 
 from . import requests, types
 from ._transport import Transport, check_inputs, fields, flag, segment, validate
+from .page import Page
 
 # Spec constraints per method, checked before any request.
 INPUTS: dict[str, dict[str, Any]] = {
@@ -261,7 +262,7 @@ class IdealPostcodes(Transport):
         remove_organisation: bool | Literal["true"] | str | None = None,
         dataset: list[types.Dataset] | None = None,
         context: str | None = None,
-    ) -> types.PostcodesResult: ...
+    ) -> Page[types.AddressListItem]: ...
 
     @overload
     def postcodes(
@@ -274,7 +275,7 @@ class IdealPostcodes(Transport):
         remove_organisation: bool | Literal["true"] | str | None = None,
         dataset: list[types.Dataset] | None = None,
         context: str | None = None,
-    ) -> list[dict[str, Any]]: ...
+    ) -> Page[dict[str, Any]]: ...
 
     def postcodes(
         self,
@@ -286,10 +287,10 @@ class IdealPostcodes(Transport):
         remove_organisation: bool | Literal["true"] | str | None = None,
         dataset: list[types.Dataset] | None = None,
         context: str | None = None,
-    ) -> types.PostcodesResult | list[dict[str, Any]]:
+    ) -> Page[types.AddressListItem] | Page[dict[str, Any]]:
         """Lookup Postcode.
 
-        GET /postcodes/{postcode}. Returns the result payload.
+        GET /postcodes/{postcode}. Returns the result list on a Page with total, page, limit.
         postcode: Required. Postcode to retrieve
         filter: Optional. Comma-separated list of the address elements to return.
         page: Optional. 0-indexed indicator of the page of results to receive. Virtually all postcode results are returned on page 0. default=0; minimum=0; maximum=100
@@ -311,25 +312,35 @@ class IdealPostcodes(Transport):
             dataset=dataset,
             context=context,
         )
+        envelope = cast(
+            dict[str, Any],
+            self._request(
+                "GET",
+                f"/postcodes/{segment(postcode)}",
+                result_shape="array",
+                token=self._api_key,
+                query={
+                    "filter": filter,
+                    "page": page,
+                    "tags": tags,
+                    "remove_organisation": remove_organisation,
+                    "dataset": dataset,
+                    "context": context,
+                },
+                envelope=True,
+            ),
+        )
         return cast(
-            types.PostcodesResult | list[dict[str, Any]],
-            validate(
-                (list[dict[str, Any]] if filter is not None else types.PostcodesResult),
-                self._request(
-                    "GET",
-                    f"/postcodes/{segment(postcode)}",
-                    result_shape="array",
-                    token=self._api_key,
-                    query={
-                        "filter": filter,
-                        "page": page,
-                        "tags": tags,
-                        "remove_organisation": remove_organisation,
-                        "dataset": dataset,
-                        "context": context,
-                    },
+            Page[types.AddressListItem] | Page[dict[str, Any]],
+            Page(
+                validate(
+                    (list[dict[str, Any]] if filter is not None else types.PostcodesResult),
+                    envelope["result"],
+                    "postcodes",
                 ),
-                "postcodes",
+                total=envelope.get("total"),
+                page=envelope.get("page"),
+                limit=envelope.get("limit"),
             ),
         )
 
